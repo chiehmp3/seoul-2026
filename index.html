@@ -72,6 +72,12 @@ li.st:last-child .body{border-bottom:0}
 .driver.on{display:flex}.driver .big{font-size:clamp(26px,8vw,40px)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.wx{margin:12px 16px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
+.wx .tp{font-weight:900;font-size:28px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.wx .tp span{font-size:17px;color:var(--mute);font-weight:700}
+.wx .sk{font-weight:700;font-size:16px}.wx .wr{font-size:14px;color:var(--mute);margin-top:2px}.wx .src{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:6px}
+.wxr{display:grid;grid-template-columns:52px minmax(0,1fr) 92px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.wxr .bar{position:relative;height:10px;border-radius:5px;background:var(--line)}.wxr .bar i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#3b82c4,var(--acc))}
+.wxr .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 footer{color:var(--mute);font-size:13px;padding:8px 16px 40px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(min-width:560px){.split{grid-template-columns:1fr 1fr}}
@@ -93,7 +99,7 @@ footer{color:var(--mute);font-size:13px;padding:8px 16px 40px}
   <button class="btn" id="closeStaff" style="margin:28px auto 0;min-width:160px">關閉</button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<footer class="wrap">v8.0（2026/12/18 更新：12/23 改 Klook 接機、CAYL 排 12/24、12/25 加 Helinox Wear、Taco Bell 備案、櫃台代訂字條）· 營業時間請出發前一週再確認</footer>
+<footer class="wrap">v8.1（2026/12/18 加天氣預報）· v8.0（2026/12/18 更新：12/23 改 Klook 接機、CAYL 排 12/24、12/25 加 Helinox Wear、Taco Bell 備案、櫃台代訂字條）· 營業時間請出發前一週再確認</footer>
 
 <script>
 {
@@ -187,6 +193,13 @@ const mapsBtns=m=>m?`<div class="acts">${m.map(x=>`<a class="btn nv" href="${nv(
 
 const gm=(o,t,m)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(t)+"&travelmode="+(m||"transit");
 const HOTEL="호텔 더 보타닉 세운 명동";
+// 天氣：2026/12/18 氣象日報（第三方預報高/低溫；kma=韓國氣象廳 低/高；rain=第三方降水 日/夜）
+const WX={d1:{hi:8,lo:-1,sky:"薄霧、晴",kma:"-2／7",rain:"0%／0%",wear:"發熱衣＋毛衣＋羽絨衣"},
+d2:{hi:8,lo:-1,sky:"傍晚有雨",kma:"0／6",rain:"40%／58%",wear:"發熱衣＋毛衣＋羽絨衣，傍晚帶傘；上午到中午最適合戶外"},
+d3:{hi:2,lo:-11,sky:"多雲，開始降溫",kma:"-1／4",rain:"25%／1%",wear:"厚羽絨衣、帽子、防風手套"},
+d4:{hi:-4,lo:-12,sky:"晴、嚴寒（可能全天低於冰點）",kma:"-5／0",rain:"0%／0%",wear:"最保暖的內層＋防滑鞋，室內外交替逛"},
+d5:{hi:0,lo:-8,sky:"上午可能小雪",kma:"-8／-1",rain:"43%／0%",wear:"最保暖的內層＋防滑鞋，留意強風、薄冰和交通"}};
+const wxHTML=id=>{const w=WX[id];return w?`<div class="wx"><div class="tp">${w.hi}°<span> / ${w.lo}°</span></div><div><div class="sk">${esc(w.sky)}</div><div class="wr">穿：${esc(w.wear)}</div></div><div class="src">12/18 預報，出發前再看一次。韓國氣象廳 ${esc(w.kma)}°C</div></div>`:""};
 function dayHTML(d){
   const keyN=d.stops.filter(s=>s.k).length;
   let prev=d.id==="d0"||d.id==="d1"?null:HOTEL;
@@ -200,7 +213,7 @@ function dayHTML(d){
   </div></li>`).join("");
   return `<header><div class="date">${d.date}<span>週${d.wk}</span></div><h1>${esc(d.title)}</h1>
   <div class="meta"><span class="pill hi">${d.lv}</span><span class="pill">${d.stops.length} 站</span>${keyN?`<span class="pill">重點 ${keyN}</span>`:""}</div>
-  <div class="route" aria-hidden="true">${route}</div></header>
+  <div class="route" aria-hidden="true">${route}</div></header>${wxHTML(d.id)}
   <div class="note">${d.note}</div><ol>${li}</ol>`;
 }
 function infoHTML(){
@@ -221,7 +234,16 @@ function infoHTML(){
   <h2>航班</h2><div class="card"><div class="nm">去程 BR170</div><div class="d">12/23（三）07:05 桃園 T2 → 10:30 仁川 T1</div><div class="d" style="margin-top:6px">落地搭 Klook 接機到飯店（訂單 NSK245991，Staria／Carnival 等級）。領完行李先聯絡司機，集合點是 3 號門外 A6 或 12 號出口外 H4，跟司機確認</div>
   <div class="nm" style="margin-top:10px">回程 BR159</div><div class="d">12/27（日）19:45 仁川 T1 → 21:40 桃園 T2</div><div class="d" style="margin-top:8px"><b>來回登機證實體存根聯要留好</b>，公司補助申請要用</div></div>
     <h2>Naver 導航怎麼用</h2><div class="card d"><b>方法一：從目前位置出發（最快）</b><br>按該站綠色「Naver 地圖」→ 點店家 → 按「도착（目的地）」，Naver 會自動從你現在的位置規劃路線。<br><br><b>方法二：從上一站出發（行前預先查）</b><br>每站下方的虛線框：<br>① 按「複製出發地」→ 打開 Naver Map → 點「길찾기（找路）」→ 在「출발지（出發地）」貼上<br>② 回到這頁按「複製目的地」→ 在「도착지（目的地）」貼上<br>③ 選「대중교통（大眾運輸）」或「도보（步行）」<br><br>「Google 備用」是 Naver 打不開時的備案。</div>
-  <h2>小提醒</h2><div class="card d">白天 -3~3°C、晚上到 -8°C，洋蔥式穿法＋暖暖包。導航用 Naver Map，叫車用 Kakao T。現金備 5–10 萬韓元（市場攤位）。觀光諮詢熱線 1330（有中文）。</div></div>`;
+  <h2>天氣：先暖後冷，週末最冷</h2><div class="card">
+  <div class="nm">12/23–24 白天還算溫和，12/25 起降溫，12/26–27 最冷</div>
+  <div class="d" style="margin-top:4px">12/26 可能全天低於冰點，12/27 上午可能飄小雪。12/24 傍晚可能下雨。官方和第三方預報對降溫幅度、會不會下雪還不一致。</div>
+  <div style="margin-top:10px">${DAYS.filter(d=>WX[d.id]).map(d=>{const w=WX[d.id],L=-14,R=10,x=v=>((v-L)/(R-L)*100).toFixed(1);return`<div class="wxr"><div><b>${d.date}</b><br><small style="color:var(--mute)">週${d.wk}</small></div><div><div class="bar"><i style="left:${x(w.lo)}%;right:${(100-x(w.hi)).toFixed(1)}%"></i></div><small style="color:var(--mute)">${esc(w.sky)}</small></div><div class="n"><b>${w.hi}°</b> / ${w.lo}°<br><small style="color:var(--mute)">降水 ${esc(w.rain)}</small></div></div>`}).join("")}</div>
+  <div class="d" style="margin-top:8px;font-size:13px;color:var(--mute)">溫度是第三方預報的最高／最低；降水是白天／晚上機率，雨和雪都算。每天頁面上方另外附韓國氣象廳的低／高溫。</div>
+  <div class="nm" style="margin-top:12px">穿搭</div>
+  <div class="d">12/23–24：發熱衣、毛衣、羽絨衣，24 日傍晚帶傘<br>12/25：厚羽絨衣、帽子、防風手套<br>12/26–27：最保暖的內層、防滑鞋，室內外交替逛</div>
+  <div class="d" style="margin-top:10px;font-size:13px;color:var(--mute)">來源：2026/12/18 首爾氣象日報（韓國氣象廳 12/17 中期預報＋12/18 第三方預報）。不是即時天氣，出發前一兩天請再查。</div>
+  <div class="acts"><a class="btn" href="https://www.weather.go.kr/w/forecast/overall/mid-term.do" target="_blank" rel="noopener">韓國氣象廳中期預報</a></div></div>
+  <h2>小提醒</h2><div class="card d">天氣和穿搭看上面，洋蔥式穿法＋暖暖包。導航用 Naver Map，叫車用 Kakao T。現金備 5–10 萬韓元（市場攤位）。觀光諮詢熱線 1330（有中文）。</div></div>`;
 }
 
 const PREP=[
