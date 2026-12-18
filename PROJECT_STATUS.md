@@ -11,7 +11,7 @@ Chieh 跟太太 12/23–27 去首爾的手機版行程網頁（單一 `index.htm
 - Repo：`chiehmp3/seoul-2026`（public），本機 `D:\Chieh\AI Asistant\首爾行程2026\seoul-2026`
 - 改行程：改 `index.html` → commit → push，約 1 分鐘生效（手機要重新整理）
 - 頁面有 `noindex`，搜尋引擎不會收錄；但 repo 是 public，知道帳號的人仍可在 GitHub 看到原始碼。
-  真正「只有連結才能看」要 GitHub Pro + repo 改 private（使用者尚未決定）
+  真正「只有連結才能看」要 GitHub Pro + repo 改 private（使用者 2026-12-18 決定不升級，維持現狀）
 - 使用者已決定內容照原樣公開（包含 Klook 訂單編號）
 
 ## 舊位置（已不同步，不要再改）
