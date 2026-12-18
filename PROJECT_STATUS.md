@@ -1,6 +1,6 @@
 # 首爾行程 2026（12/23–27）— 專案進度
 
-最後更新：2026-12-18（v8.2，已上線 GitHub Pages）
+最後更新：2026-12-18（v8.3，已上線 GitHub Pages）
 
 > 接手第一步：先看 `git log --oneline` 確認最新改了什麼，這份文件可能落後。
 
@@ -17,7 +17,12 @@ Chieh 跟太太 12/23–27 去首爾的手機版行程網頁（單一 `index.htm
 - 頁面有 `noindex`，搜尋引擎不會收錄；但 repo 是 public，知道帳號的人仍可在 GitHub 看到原始碼。
   真正「只有連結才能看」要 GitHub Pro + repo 改 private（使用者 2026-12-18 決定不升級，維持現狀）
 - 使用者已決定內容照原樣公開（包含 Klook 訂單編號）
-- 版本號寫在頁尾 `<footer>`，每次改版順便更新（目前 v8.2）
+- 版本號寫在頁尾 `<footer>`，每次改版順便更新（目前 v8.3）
+
+## 注意：只改這份
+- 2026-12-18 使用者在 claude.ai 對話裡請另一個 Claude 加 fox vintage／ept，它直接改了本機 `index.html`（沒 commit），也改了 claude.ai artifact。
+  之後由 Claude Code 檢查後 commit、push。claude.ai artifact 沒有天氣頁，兩邊已不同步，以這個資料夾＋GitHub 為準
+- 本機有未 commit 的改動時，先 `git diff` 看清楚再推
 
 ## 試過但不用的分享方式（2026-12-18）
 - 直接傳 HTML 檔：iPhone「檔案」App 只用預覽開，不跑 JavaScript，畫面只剩頁尾 → 不可行
@@ -58,8 +63,8 @@ Chieh 跟太太 12/23–27 去首爾的手機版行程網頁（單一 `index.htm
 ## 已定案的安排（摘要）
 - 12/23：BR170 10:30 到仁川 T1 → Klook 點對點接機到飯店（不能中途停；集合點 3 號門外 A6 或 12 號出口外 H4，要跟司機確認）→ 又來屋 → Hell Cafe Music → check-in 請櫃台代訂 12/25、12/26 晚餐 → 樂天本店 Conran Shop → Money Box 換錢 → 新世界 → 跟 Denver 吃乙支餃子 → 清溪川（太冷改 Doota Mall）
 - 12/24：全天跟 kim.goon 開車，順序照他安排：一山 Bellenuit → 登村午餐 → 木洞 CAYL（12/25 公休，只能這天去；Snow Peak HQ 可略）→ 漢南 HCC → 帳篷面交 OHDE ARCO
-- 12/25：Pigments 早餐 → 梨泰院古董家具街 → 海食堂 → 漢南彈性 → On Store → Helinox Wear 島山旗艦店 → 晚上跟同事吃孔陵一隻雞（鍾路 5 街店）→ 外帶豬腳
-- 12/26：河東館早餐 → 聖水（Goodrunner、Malbang、Beton、分頭逛 EQL／VERISH、thisisneverthat／ATiiSSU、Odd Flat、Samuel Smalls、Anderson C）→ 跟同事吃牛大砲 Black 明洞店
+- 12/25：Pigments 早餐 → 梨泰院古董家具街 → 海食堂 → 漢南彈性 → On Store → Helinox Wear 島山旗艦店 →（順路 fox vintage 狎鷗亭羅德奧，明洞也有分店）→ 晚上跟同事吃孔陵一隻雞（鍾路 5 街店）→ 外帶豬腳
+- 12/26：河東館早餐 → 聖水（Goodrunner、Malbang、Beton、分頭逛 EQL（順路 ept 聖水店）／VERISH、thisisneverthat／ATiiSSU、Odd Flat、Samuel Smalls、Anderson C）→ 跟同事吃牛大砲 Black 明洞店
 - 12/27：首爾站樂天 Outlet、Olive Young、樂天超市 → 15:00 AREX → T1 退稅 → BR159 19:45
 - Taco Bell 備案：12/24 麻谷渡口店、12/26 建大 Star City 店、機場 T1
 
@@ -68,5 +73,5 @@ Chieh 跟太太 12/23–27 去首爾的手機版行程網頁（單一 `index.htm
 - Klook 司機集合點：A6 還是 H4（出發前在 Klook App 問司機）
 - 行前清單 eSIM 項目還寫 Ubigi／Nomad；如果確定買 Studio A（SKT 原生），要更新
 - Upsidedown（업사이드다운，聖水洞 2 街，開到 19:00）找到了，要不要加回 12/26 還沒決定
-- 營業時間未確認：Hell Cafe Music、Pigments／孔陵一隻雞（12/25 假日）、Helinox Wear、SAN SAN GEAR、兩家 Taco Bell
+- 營業時間未確認：fox vintage、ept（12/25 聖誕節）、Hell Cafe Music、Pigments／孔陵一隻雞（12/25 假日）、Helinox Wear、SAN SAN GEAR、兩家 Taco Bell
 - Naver 清單「Seol 2026」還沒存：CAYL、樂天免稅店、Money Box 2 號店（備案）
