@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首爾行程 12/23–27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 冷天裡手機單手看的行程卡，清楚、不花俏
+   IDEA: 首爾地鐵路線圖——每一天是一條線，每一站是一個行程點
+   PICTURE: 頂部日期大字＋當天路線縮圖，下面是站點時間軸
+   COLOUR and TYPE: 白底／深夜炭灰，地鐵 3 號線橘當主色；Noto Sans TC 900 標題，韓文用 Noto Sans KR
+   LAYOUT: 頂部固定的日期按鈕列，下方單欄時間軸，大號時間掛在左側 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141518);--ink:light-dark(#17181b,#f1f1f2);--mute:light-dark(#686b73,#a3a6ad);--line:light-dark(#e6e6e9,#2a2c31);--card:light-dark(#f6f6f7,#1d1f23);--acc:#ef7c1c;--acc2:light-dark(#fff1e4,#3a2617);--w:#d6336c;--f:#2f7de1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.kr{font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+.wrap{max-width:640px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:inherit;padding:6px 12px;min-height:48px;min-width:58px;cursor:pointer;line-height:1.15;text-align:center}
+.tab b{display:block;font-size:17px}.tab small{font-size:13px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--acc);color:#fff}.tab[aria-selected=true] small{color:#fff}
+.tab:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+header{padding:22px 16px 8px}
+.date{font-weight:900;font-size:clamp(34px,10vw,48px);line-height:1.05;letter-spacing:-.5px}
+.date span{font-size:20px;font-weight:700;color:var(--mute);margin-left:8px}
+h1{font-size:21px;margin:8px 0 6px;line-height:1.3;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.pill{border-radius:99px;padding:2px 10px;background:var(--card);color:var(--mute);white-space:nowrap}
+.pill.hi{background:var(--acc2);color:var(--acc);font-weight:700}
+.route{display:flex;align-items:center;margin:16px 0 4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.route i{flex:none;width:12px;height:12px;border-radius:50%;border:3px solid var(--acc);background:var(--bg)}
+.route i.on{background:var(--acc)}.route u{flex:1 0 14px;height:4px;background:var(--acc)}
+.note{margin:12px 16px;padding:12px 14px;border-radius:12px;background:var(--acc2);font-size:15px}
+.note b{color:var(--acc)}
+ol{list-style:none;margin:8px 0 0;padding:0 16px 8px}
+li.st{display:grid;grid-template-columns:64px 18px minmax(0,1fr);column-gap:8px;position:relative}
+.t{font-weight:900;font-size:19px;text-align:right;padding-top:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rail{position:relative}.rail::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:4px;background:var(--acc)}
+li.st:first-child .rail::before{top:20px}li.st:last-child .rail::before{bottom:calc(100% - 20px)}
+.rail::after{content:"";position:absolute;left:0;top:16px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--acc)}
+li.key .rail::after{background:var(--acc)}
+.body{padding:10px 0 16px;border-bottom:1px solid var(--line)}
+li.st:last-child .body{border-bottom:0}
+.nm{font-weight:700;font-size:17px;line-height:1.35}
+.krn{font-size:15px;color:var(--mute);margin-top:2px}
+.d{font-size:15px;margin-top:4px;color:var(--ink);opacity:.86}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:13px;border-radius:6px;padding:1px 7px;font-weight:700;white-space:nowrap}
+.tag.must{background:var(--acc);color:#fff}.tag.book{background:#c92a2a;color:#fff}
+.tag.wife{background:color-mix(in srgb,var(--w) 15%,transparent);color:var(--w)}
+.tag.friend{background:color-mix(in srgb,var(--f) 15%,transparent);color:var(--f)}
+.tag.opt{background:var(--card);color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px/1 inherit;text-decoration:none;cursor:pointer}
+.btn.nv{background:#03c75a;border-color:#03c75a;color:#fff}
+.nav{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}.navt{font-size:13px;color:var(--mute)}.nav .acts{margin-top:6px}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px}
+.sub{border-radius:12px;background:var(--card);padding:10px 12px}
+.who{font-size:13px;font-weight:700;margin-bottom:2px}
+.info{padding:8px 16px 32px}.info h2{font-size:19px;margin:22px 0 8px}
+.card{border-radius:14px;background:var(--card);padding:14px;margin-bottom:10px}
+.big{font-size:24px;font-weight:700;line-height:1.35}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc);flex:none}
+.chk.done span{text-decoration:line-through;color:var(--mute)}.chk small{font-size:13px;line-height:1.45}
+.driver{position:fixed;inset:0;z-index:9;background:#fff;color:#000;display:none;flex-direction:column;justify-content:center;padding:24px;text-align:center}
+.driver.on{display:flex}.driver .big{font-size:clamp(26px,8vw,40px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{color:var(--mute);font-size:13px;padding:8px 16px 40px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(min-width:560px){.split{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav><div class="tabs wrap" id="tabs" role="tablist"></div></nav>
+<main class="wrap" id="main"></main>
+<div class="driver" id="driver" role="dialog" aria-label="給司機看的飯店地址">
+  <div style="font-size:15px;color:#666">請載我到這裡 / 이 주소로 가 주세요</div>
+  <div class="big kr" style="margin:18px 0">호텔 더 보타닉 세운 명동<br>서울 중구 을지로19길 23-1</div>
+  <div style="font-size:18px;color:#444">을지로3가역 근처 · ☎ 02-6926-1500</div>
+  <button class="btn" id="closeDriver" style="margin:28px auto 0;min-width:160px">關閉</button>
+</div>
+<div class="driver" id="staff" role="dialog" aria-label="給店員看的紙條">
+  <div style="font-size:15px;color:#666">請幫幫忙 / 부탁드려요</div>
+  <div class="big kr" id="staffKr" style="margin:18px 0"></div>
+  <div style="font-size:16px;color:#444" id="staffZh"></div>
+  <button class="btn" id="closeStaff" style="margin:28px auto 0;min-width:160px">關閉</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<footer class="wrap">v8.0（2026/12/18 更新：12/23 改 Klook 接機、CAYL 排 12/24、12/25 加 Helinox Wear、Taco Bell 備案、櫃台代訂字條）· 營業時間請出發前一週再確認</footer>
+
+<script>
+{
+const DAYS=[
+{id:"d0",tab:"出發",wk:"三",date:"12/23",title:"凌晨出發｜自己開車到機場",lv:"凌晨",note:"<b>03:45 開車出發</b>，停第二航廈 <b>P4 停車場</b>。⚠️ 桃機周邊 11/30–2027/1/20 道路施工，夜間 22:30–05:00 可能縮減車道、改道，所以比原定提早 15 分鐘出門。",stops:[
+{t:"03:00",n:"起床",d:"行李前一晚打包好放門口。出門前再確認：護照、日圓／韓元、轉接頭、充電線"},
+{t:"03:45",n:"開車從家裡出發",d:"凌晨走國道約 45–50 分鐘，導航設「桃園機場第二航廈 P4 停車場」。航站北路／南路夜間施工，跟著現場改道指示走",k:1},
+{t:"04:40",n:"停 P4，先到 B1 客服中心登記繳費",d:"一定要先到櫃檯登記，才能用預約優惠價；預約登記的是自己的車號和手機號碼，報到時提供即可，櫃檯凌晨有服務人員。P4 停車場電話 03-393-2415",k:1},
+{t:"05:00",n:"走到第二航廈，自行報到",d:"起飛前約 2 小時到",k:1},
+{t:"07:05",n:"BR170 起飛 → 10:30 仁川",k:1}]},
+{id:"d1",tab:"12/23",wk:"三",date:"12/23",title:"抵達日｜市中心步行圈",lv:"強度 低",note:"全程在飯店周邊：下午乙支路（午餐＋咖啡）→ 回飯店休息 → 傍晚明洞（樂天本店 Conran Shop、換錢、新世界）→ 晚餐東大門。天氣冷，戶外都只是短距離移動。",stops:[
+{t:"10:30",n:"抵達仁川 T1",d:"入境、領行李、手機開 eSIM 漫遊"},
+{t:"11:20",n:"買 T-money",d:"出關後就在入境大廳（1 樓）買：B 入境口、E 入境口旁邊各有一家 CU，24 小時。一人一張、各儲值 3 萬韓元（只收現金），用台灣先換好的 20 萬韓元付。趕時間就先跳過，到飯店旁的便利商店買也可以"},
+{t:"11:30",n:"Klook 接機（訂單 NSK245991）",d:"點對點接送，直接到飯店，不能中途停。沒有請人舉牌：領完行李先聯絡司機，司機 5–10 分鐘會到集合點。司機從航班實際抵達時間起等 90 分鐘，超過要加收超時費。⚠️ 指南裡 T1 有兩個集合點：① 3 號門出去 → 過 2 條斑馬線 → 綠色 A6 牌子；② 12 號出口出去 → 過 2 條斑馬線 → H4 區。聯絡司機時問清楚是哪一個。車程約 1 小時",k:1},
+{t:"13:00",n:"飯店寄放行李",kr:"호텔 더 보타닉 세운 명동",d:"Klook 直接送到飯店門口，check-in 15:00，先寄放行李"},
+{t:"13:45",n:"午餐：又來屋（平壤冷麵）",kr:"우래옥 본점",d:"平壤冷麵老店，配一份白切肉或烤肉。11:30–21:00 不休息，週一公休（12/23 週三有開）。中午可能要排隊，排隊時可以先去隔壁 Hell Cafe 等"},
+{t:"14:45",n:"Hell Cafe Music（又來屋隔壁）",kr:"헬카페 뮤직",d:"을지로27길 27，整棟是音樂：1F 咖啡廳（大喇叭放 LP，招牌 Hell Latte、卡布奇諾，豆子都是深焙），2F LP 酒吧（18:00 開），3F LP 選物店 Record Stock。音樂比較大聲，聊天要大聲一點。營業時間前一天用 Naver 確認"},
+{t:"15:30",n:"回飯店 check-in，請櫃台代訂兩家晚餐",kr:"호텔 더 보타닉 세운 명동",d:"走路約 10 分。check-in 時按「給店員看」，請櫃台幫忙打電話訂 12/25 孔陵一隻雞、12/26 牛大砲 Black（人數、時間先跟同事確認好）。訂完再上樓休息，凌晨就起床，這段不要省",tg:["book:代訂兩家"],k:1,card:{kr:"아래 두 식당에 저녁 예약 전화 부탁드립니다.<br><br>① 공릉닭한마리 (종로40가길 20)<br>☎ 02-2269-9969<br>12월 25일 오후 6시 30분, 6명<br>크리스마스에 영업하는지도 확인 부탁드립니다.<br><br>② 우대포 블랙 명동점<br>☎ 02-310-9282<br>12월 26일(토) 오후 7시 30분, 6명<br><br>감사합니다!",zh:"請幫我們打電話訂兩家：12/25 18:30 孔陵一隻雞 6 位（也確認聖誕節有沒有開）；12/26（六）19:30 牛大砲 Black 6 位"}},
+{t:"17:15",n:"樂天百貨本店：The Conran Shop（8F）",kr:"더콘란샵 롯데백화점 본점",d:"從飯店搭 2 號線一站到乙支路入口，或計程車約 5 分。Conran Shop 12/9 重新裝潢，擴大到 55 坪，新進 B&B Italia 家具、Serge Mouille 燈具，開幕優惠最高 8 折到 12/27。樂天本店 10:30–20:00。同棟可以順便逛樂天百貨／樂天免稅店（免稅店要帶護照和回程航班 BR159）",tg:["must:想去"],maps:[["樂天免稅店 明洞本店","롯데면세점 명동본점"]]},
+{t:"18:15",n:"明洞換錢：Money Box 明洞店",kr:"머니박스 명동지점",d:"樂天本店往南走約 5 分，剛好在去新世界的路上，開到 21:00。用日圓萬元鈔換，先換 2–3 萬日圓就好，要帶護照。人太多就改去 Money Box 明洞 2 號店（樂天本店東邊，也開到 21:00）",tg:["must:換錢"],maps:[["備案：Money Box 明洞 2 號店","머니박스 명동2호점"]]},
+{t:"18:35",n:"新世界百貨本店",kr:"신세계백화점 본점 더 리저브",d:"外牆聖誕燈光秀＋Snow Peak 新世界店。19:05 前叫計程車去乙支餃子（約 15 分）"},
+{t:"19:30",n:"跟 Denver 吃晚餐｜乙支餃子",kr:"을지만두",d:"Denver 是前 Ladit 帳篷設計師，住新堂站附近。地址：장충단로13길 7（東大門時裝街小吃巷）",tg:["friend:朋友"],k:1},
+{t:"21:30",n:"清溪川燈飾散步 → 回飯店",kr:"청계천",d:"太冷就不要硬走，改走備案：乙支餃子旁邊的斗山塔 Doota Mall（大樓每天 10:30–24:00，市區唯一開到半夜的百貨商場，韓國品牌、設計師品牌多），逛完搭計程車回飯店約 10 分",maps:[["備案：Doota Mall 斗山塔","두타몰"]]},
+{t:"彈性",n:"宵夜：Shake Shack 斗山塔店",kr:"쉐이크쉑 두타점",d:"장충단로 275 斗山塔 1F，10:30–24:00，離을지만두和飯店都近。順路再吃",tg:["opt:速食・可略"]},
+{t:"備案",n:"山清炭火花園（黑豬烤肉）",kr:"산청숯불가든 을지로",d:"을지로 114-6，乙支路3街站 11 號出口約 80 公尺，飯店旁邊。超熱門，要用 CatchTable 線上排隊，常常上百組。這天晚餐已經跟 Denver 約了，當其他天晚餐或宵夜備案",tg:["opt:備案"]}]},
+{id:"d2",mode:"driving",tab:"12/24",wk:"四",date:"12/24",title:"滿行程日｜跟 kim.goon 開車跑露營店",lv:"滿行程日",note:"<b>全天跟 OHDE 老闆 kim.goon（蒙古人）一台車</b>，他會把清單盡量一次跑完。路線照區域由遠到近排：<b>一山 → 江西登村 → 漢南 → 飯店</b>。平安夜加上平日，路上一定塞，各段車程都多抓了 15–20 分鐘。<b>店家順序、時間、吃飯都照他當天安排走，不用另外確認</b>，下面時間只是預估；跑不完的店順延到 12/25 或 12/26。帳篷全套約 20kg，拿到就先留在車上，最後一起載回飯店。",stops:[
+{t:"08:30",n:"外帶早餐：Isaac Toast 明洞聖堂店",kr:"이삭토스트 명동성당점",d:"韓國最有名的早餐吐司連鎖，現點現做、拿了就能邊走邊吃，一份約 ₩4,000。명동10길 17-1，從飯店走路約 10 分；每天 07:00–20:00，假日也開。買完 9:00 前回到飯店大廳等。來不及的話，飯店旁的便利商店（GS25、CU、7-Eleven）買三角飯糰、三明治，Isaac Toast 改到 12/25 早上吃",tg:["opt:早餐"]},
+{t:"09:30",n:"kim.goon 開車到飯店接",kr:"호텔 더 보타닉 세운 명동",d:"他說 9～10 點之間出發，9:00 前在飯店大廳準備好",tg:["friend:蒙古人"],k:1},
+{t:"10:30",n:"① 一山：Bellenuit 一山店",kr:"벨누이뜨 일산점",d:"最遠的一站先跑。1F 露營小物，2F 帳篷實搭可走進去。營業時間我查不到公開資料，抓 1.5–2 小時",tg:["must:想去"],k:1},
+{t:"12:15",n:"車程：一山 → 江西登村",d:"約 30–40 分，平安夜多抓 15 分"},
+{t:"13:00",n:"一起吃午餐（kim.goon 安排）",kr:"만배아리랑보쌈 등촌본점",d:"由 kim.goon 決定。登村這一帶有萬倍阿里郎菜包肉，想吃可以跟他提。想吃 Taco Bell 的話，附近的麻谷渡口站（마곡나루역）2 號出口有一家，開車約 15 分，營業時間出發前確認",tg:["friend:蒙古人"],maps:[["備案：Taco Bell 麻谷渡口店","타코벨 마곡나루점"]]},
+{t:"14:15",n:"② 木洞：CAYL（Snow Peak HQ 可略）",kr:"CAYL",d:"CAYL：공항대로 594 사라제이빌딩 5F，鹽倉站 4 號出口走路 5 分，開到 20:00。韓國攀岩／登山機能服飾品牌。離登村午餐區很近，跟 kim.goon 說吃完飯順路帶過來就好。⚠️ 12/25 聖誕節公休，這天沒去就沒機會補。Snow Peak HQ（공항대로 602，同一條路）不一定去，有時間再順便看。抓 1 小時",k:1,maps:[["Snow Peak HQ（可略）","스노우피크 HQ 라운지"]]},
+{t:"15:45",n:"車程：江西 → 漢南",d:"約 40–60 分，傍晚車多"},
+{t:"16:45",n:"③ 漢南：Helinox Creative Center（HCC）",kr:"헬리녹스 크리에이티브 센터",d:"週一～四 11:00–19:30，12/24 是週四，19:30 關門，要在 18:00 前到才逛得完。抓 1.5 小時",tg:["must:必去"],k:1},
+{t:"當天",n:"帳篷面交：OHDE ARCO",d:"看 kim.goon 安排，現場刷卡",tg:["must:取貨"],k:1},
+{t:"18:30",n:"回飯店（晚餐看 kim.goon 安排）",d:"漢南 → 飯店約 20–30 分。帳篷一起載回"}]},
+{id:"d3",tab:"12/25",wk:"五",date:"12/25",title:"聖誕節自由日｜梨泰院古董街＋彈性",lv:"強度 中",note:"<b>聖誕節是韓國國定假日</b>，很多店可能休息或晚開，出發前先確認營業時間；週五加上聖誕節，路上容易塞車，移動<b>優先搭地鐵</b>。下午保留彈性，用來補 12/24 沒跑完的店。晚上跟白天去滑雪的同事在孔陵一隻雞（鍾路 5 街店，離飯店最近的一間，搭公車約 13 分，要電話訂位）會合，吃完回飯店附近外帶豬腳，17:30 往鍾路 5 街移動。",stops:[
+{t:"09:00",n:"早餐：Pigments 乙支路入口店（麵包咖啡廳）",kr:"피그먼츠 을지로입구점",d:"天然酵母麵包、可頌、咖啡，店面大、可以坐著慢慢吃。을지로 51 내외빌딩 1F，從飯店走路約 15 分。平日 07:30、週六 08:00、週日 10:00 開；12/25 是國定假日，可能照週末時間或休息，前一晚用 Naver 確認。沒開就改吃 Isaac Toast 明洞聖堂店（假日 07:00 照常開）；12/24 沒吃到 Isaac 的話，這天直接吃 Isaac",tg:["opt:早餐"],maps:[["Isaac Toast 明洞聖堂店","이삭토스트 명동성당점"]]},
+{t:"10:00",n:"出發：3 號線 → 약수 → 6 號線",d:"從乙支路3街站搭，到梨泰院站約 25 分。吃完早餐從咖啡廳走到乙支路3街站約 10 分"},
+{t:"10:30",n:"梨泰院古董家具街",kr:"이태원 앤틱가구거리",d:"梨泰院站 4 號出口，Hamilton Hotel 對面。各店多為 10:00 到傍晚，聖誕節休不休由各店決定，可能晚開或沒開。時鐘、茶杯等小件才帶得走。12:30 收尾",tg:["must:想去"],k:1},
+{t:"12:30",n:"午餐：海食堂（Johnson 湯部隊鍋）",kr:"바다식당 한남동",d:"漢南洞老店，招牌 Johnson 湯 2 人份 ₩26,000。이태원로 245 2F，漢江鎮站旁，下午去 HCC 順路。☎ 02-795-1317，可用 Naver 預約；營業時間和聖誕節有沒有開，出發前確認。備案：龍山 I'Park Mall 的 Five Guys（3F）、Shake Shack（1F），從梨泰院搭計程車約 10 分，聖誕節有沒有開也要確認。梨泰院的 Taco Bell 已經收掉",maps:[["Five Guys 龍山","파이브가이즈 용산"],["Shake Shack 龍山","쉐이크쉑 용산아이파크몰점"]]},
+{t:"13:45",n:"彈性：補 12/24 沒跑完的店",kr:"헬리녹스 크리에이티브 센터",d:"如果 12/24 沒去到 HCC，這天下午最順（한남대로 39，從梨泰院搭計程車約 5 分，週五／假日 11:00–21:00）。12/24 已經去過的話，下午就自由逛漢南，或提早去聖水逛一部分，減輕 12/26 的行程",tg:["opt:視 12/24 結果"]},
+{t:"備案",n:"SAN SAN GEAR 漢南旗艦店",kr:"산산기어 한남 플래그십",d:"影片裡逛的韓國機能外套品牌。이태원로55길 37-10（漢南洞巷子裡的老房子改建），離 HCC 很近，計程車約 5 分。開幕時公告的時間是週一～四 11:00–20:00、週五～日 11:00–21:00；平常的營業時間和聖誕節有沒有開，出發前看 IG @sansan_gear 確認",tg:["opt:備案"]},
+{t:"14:45",n:"On Store 漢南",kr:"온스토어 한남",d:"順路再逛",tg:["opt:可略"]},
+{t:"15:15",n:"Helinox Wear 首爾旗艦店（島山公園）",kr:"헬리녹스 웨어 서울 플래그십",d:"압구정로46길 53，Helinox 的服飾線，2026/9 開的第一間旗艦店，地下 1 樓到 5 樓頂樓，外牆是像帳篷的透明充氣膜。1F 是招牌 Eclipse Pack 羽絨外套，另有只在這間賣的首爾限定 T 恤、帽子、鑰匙圈。從漢南搭計程車過漢江約 15 分。營業時間和聖誕節有沒有開，出發前用 Naver 確認",tg:["must:想去"]},
+{t:"備案",n:"RIDAR 西冰庫旗艦店",kr:"라이다 서빙고점",d:"排了 Helinox Wear 之後就不順路了，時間多再去",tg:["opt:可略"]},
+{t:"17:30",n:"往鍾路 5 街移動",d:"出發前用 Naver 找路查從當下位置到這家店的路線。聖誕節傍晚計程車容易塞，搭地鐵比較準時",k:1},
+{t:"18:30",n:"晚餐：跟同事吃孔陵一隻雞 鍾路 5 街店",kr:"공릉닭한마리",d:"종로40가길 20，鍾路 5 街站附近，離飯店最近的一間，從飯店搭公車約 13 分。原本的充武路店在 Naver 上找不到，改來這間。實際時間看同事幾點回到市區。電話訂位 02-2269-9969，訂位時順便問 12/25 聖誕節有沒有開。12/23 check-in 時已請櫃台一起代訂（字條在 12/23 15:30 那站）；這裡的字條是單訂這家的備用",tg:["book:要訂位"],k:1,card:{kr:"이 식당에 저녁 예약 전화 부탁드립니다.<br>공릉닭한마리 (종로40가길 20)<br>☎ 02-2269-9969<br>12월 25일 오후 6시 30분, 6명<br>크리스마스에 영업하는지도<br>확인 부탁드립니다.<br>감사합니다!",zh:"請幫我們打電話訂位：12/25 18:30，6 位，也請確認聖誕節有沒有營業"}},
+{t:"20:00",n:"外帶豬腳回飯店",d:"搭公車回飯店，飯店南邊兩家都能外帶，假日有沒有開出發前確認：충무로족발（퇴계로27길 41，☎ 02-2263-0903，前腿 ₩42,000）、필동족발（필동로 29，☎ 02-2272-0592，前腿 ₩41,000）",maps:[["충무로족발","충무로족발 퇴계로27길"],["필동족발","필동족발"]]}]},
+{id:"d4",tab:"12/26",wk:"六",date:"12/26",title:"聖水一整天＋明洞晚餐",lv:"強度 高",note:"<b>原本 12/24 的聖水行程移到這天。</b>一山、登村、HCC 已改到 12/24 跟 kim.goon 一起跑，這天就不用再往西邊跑。<b>15:00 之後不能延誤</b>：三家家具店 18:00／18:30／19:00 關門，上午超時就先砍跑步店。週六聖水人多，熱門店可能要排隊。⚠️ 如果 12/24 沒去到 Bellenuit，就把這天換回一山 → 登村路線，聖水改到 12/25 下午。",stops:[
+{t:"09:30",n:"早餐：河東館 明洞本店（韓牛清湯 곰탕）",kr:"하동관 명동본점",d:"1939 年開的老店，米其林推薦。명동9길 12，從飯店走路約 10 分。週一～六 07:00–16:00，週六有開；賣完就提早收。點完約 1 分鐘上菜，先付錢，常要跟人併桌。普通碗 ₩18,000。點餐時按「給店員看」，告訴店員其中一碗不要內臟",tg:["opt:早餐"],card:{kr:"제 아내가 내장을 못 먹어요.<br>한 그릇은 내장 빼고<br>고기만 넣어 주세요.<br>감사합니다.",zh:"我太太不敢吃內臟，其中一碗請只放牛肉，謝謝"}},
+{t:"11:00",n:"出發：2 號線 을지로3가 → 뚝섬역（纛島）",kr:"뚝섬역",d:"約 20 分，在成水站的前一站下車。週六車多，搭地鐵比較準時"},
+{t:"11:30",n:"Goodrunner 首爾林店（一起逛）",kr:"굿러너컴퍼니 서울숲점",d:"서울숲길 47 1F，跑者經營的跑步專門店，可退稅。週二～日 11:30–20:00（週一公休，12/26 週六有開）。纛島站走過來約 10 分，開門就到。Upsidedown 查不到實際位置，先拿掉",tg:["must:想去"]},
+{t:"12:15",n:"午餐：Malbang 國飯",kr:"말방국밥 성수본점",d:"광나루로8길 9，成水站 9 號出口約 900 公尺（成水站北邊）。從 Goodrunner 過去走路約 25 分，天冷建議搭計程車約 7 分。吃完往南走到 EQL 約 10 分。想換口味的話，同條街的 Shake Shack 聖水店（연무장길 46，10:30–22:00）也可以。想吃 Taco Bell 的話，建大 Star City 店在 2 號線建大入口站，從聖水站坐 2 站，☎ 02-447-4540，營業時間出發前確認",maps:[["Shake Shack 聖水","쉐이크쉑 성수점"],["備案：Taco Bell 建大店","타코벨 건대스타시티점"]]},
+{t:"13:00",n:"Beton 鹽麵包（順路買）",kr:"베통 성수",d:"연무장7가길 8，成水站 3 號出口約 265 公尺，午餐後往南走去 EQL 的路上。招牌鹽麵包很熱門，傍晚常賣完，所以中午先買。09:00 開",tg:["opt:順路"]},
+{t:"13:15",n:"分頭逛 ①",split:[
+ {w:"🏃 我",n:"EQL Seongsu Grove",kr:"EQL 성수점",d:"跑步裝備主場，Satisfy 等品牌"},
+ {w:"👙 太太",n:"VERISH 聖水旗艦店（東延武場）",kr:"베리시 성수 플래그십 스토어 동연무장",d:"연무장길 98，離 EQL 最近，11:00 開。4 層樓，內衣、服飾分樓層，1F 附 Cafe Verish，可退稅。另一間西延武場店在西邊，開到 22:00",wife:1}]},
+{t:"14:15",n:"分頭逛 ②",split:[
+ {w:"🏃 我",n:"thisisneverthat 聖水旗艦",kr:"디스이즈네버댓 성수",d:"EQL 東邊，走路幾分鐘"},
+ {w:"🧢 太太",n:"ATiiSSU（HAUS NOWHERE 內）",kr:"어티슈 하우스 노웨어 서울",d:"뚝섬로 433，ATiiSSU 在 3F，每天 11:00–21:00。從 VERISH 走過去約 10–15 分。同棟還有 Gentle Monster、Tamburins、Nudake，可能要排隊",wife:1}]},
+{t:"15:00",n:"會合"},
+{t:"15:15",n:"Odd Flat｜Eames 椅博物館",kr:"오드플랫",d:"아차산로5길 8 4F。官網：週一～六 10:00–18:00、週日休，週六有開，不用預約。18:00 關門，最早關的一家",tg:["must:必去"],k:1},
+{t:"16:30",n:"Samuel Smalls",kr:"사무엘 스몰즈",d:"燈具、海報、小物，最可能買得回台灣。18:30 關"},
+{t:"17:30",n:"Anderson C 聖水",kr:"앤더슨씨 성수",d:"1F 咖啡廳，消費後上 2–4F 看家具。19:00 關"},
+{t:"19:00",n:"往明洞移動",d:"聖水站搭 2 號線到乙支路入口站（을지로입구），約 20 分，不用轉車。週六晚上搭地鐵比計程車準時",k:0},
+{t:"19:30",n:"晚餐：跟同事吃牛大砲 Black 明洞店（韓牛燒肉）",kr:"우대포 블랙 명동점",d:"명동1가 48-3，☎ 02-310-9282。店員會幫忙烤肉，醬蟹也有好評。每天 11:00–24:00，只能電話訂位（沒有 Naver／CatchTable），很熱門，同事還沒訂的話要先打電話。實際時間以同事約的為準。12/23 check-in 時已請櫃台一起代訂（字條在 12/23 15:30 那站）；這裡的字條是單訂這家的備用",tg:["friend:同事","book:要訂位"],k:1,card:{kr:"이 식당에 저녁 예약 전화 부탁드립니다.<br>우대포 블랙 명동점<br>☎ 02-310-9282<br>12월 26일(토) 오후 7시 30분, 6명<br>감사합니다!",zh:"請幫我們打電話訂位：12/26（六）19:30，6 位"}},
+{t:"21:30",n:"回飯店",d:"明洞走回飯店約 15 分，或搭計程車"}]},
+{id:"d5",tab:"12/27",wk:"日",date:"12/27",title:"首爾站 → 機場",lv:"強度 中",note:"<b>15:00 一定要搭上 AREX</b>，市區行程只到這裡。",stops:[
+{t:"10:00",n:"退房，行李拉到首爾站寄放",d:"Outlet 與首爾站都有大型置物櫃"},
+{t:"10:30",n:"樂天 Outlet 首爾站店",kr:"롯데아울렛 서울역점",d:"2F Snow Peak，全館 4–8 折"},
+{t:"12:30",n:"午餐：樂天 Outlet 同棟美食街",d:"南大門市場週日公休（12/27 是週日），所以午餐直接在樂天 Outlet／樂天超市所在的首爾站大樓解決，不用出去吹風"},
+{t:"13:30",n:"最後補貨：Olive Young＋樂天超市伴手禮",kr:"올리브영 롯데아울렛서울역점",d:"Olive Young 在樂天 Outlet 首爾站店裡面，開到 22:00。伴手禮（海苔、零食、泡麵）去同棟的樂天超市買（公休是第 2、4 個週三，12/27 週日有開）。一整天都在首爾站，15:00 前回置物櫃拿行李就好",maps:[["樂天超市 首爾站店","롯데마트 제타플렉스 서울역점"]]},
+{t:"15:00",n:"取行李，搭 AREX 往仁川",d:"約 59 分",k:1},
+{t:"16:30",n:"仁川 T1 辦退稅",d:"預留 30 分"},
+{t:"彈性",n:"機場 Taco Bell（T1 Culinary Square）",kr:"타코벨 인천공항T1컨리너리스퀘어점",d:"T1 中央地下 1 樓（安檢前），最後點餐 21:30。市區分店都不順路，機場這間最方便；12/23 落地時也能吃。出發前再確認仍在營業",tg:["opt:速食・可略"]},
+{t:"17:00",n:"報到、託運",d:"各自報到，不用集合"},
+{t:"19:45",n:"BR159 起飛 → 21:40 桃園 T2",d:"回程登機證存根也要收好（補助申請用）。開車離開機場約 22:30 以後，剛好遇到桃機周邊夜間施工，慢慢開、跟著改道指示走",k:1}]}];
+
+const TODO=["12/25 孔陵一隻雞：先問滑雪的同事幾位、幾點回市區，再打給鍾路 5 街店（02-2269-9969）問聖誕節有沒有開、訂位","跟同事確認 12/26 牛大砲 Black 明洞店的人數、時間；還沒訂就打 02-310-9282（只能電話訂）","去程、回程託運時跟櫃台要紙本登機證，保留存根聯（自助機或手機登機證可能沒有存根聯）"];
+
+const $=s=>document.querySelector(s),esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ZH={"피그먼츠 을지로입구점":"Pigments 乙支路入口店","이삭토스트 명동성당점":"Isaac Toast 明洞聖堂店","하동관 명동본점":"河東館 明洞本店","바다식당 한남동":"海食堂","우대포 블랙 명동점":"牛大砲 Black 明洞店","소문난성수감자탕":"小聞聖水馬鈴薯排骨湯","공릉닭한마리":"孔陵一隻雞 鍾路 5 街店","서울역": "首爾站", "호텔 더 보타닉 세운 명동": "我們的飯店", "광장시장 구제상가": "光藏市場 古著商場", "세운상가": "世運商街", "익선동한옥거리": "益善洞韓屋街", "청수당 익선": "清水堂 益善洞", "신세계백화점 본점": "新世界百貨本店", "을지만두": "乙支餃子", "청계천": "清溪川", "쉐이크쉑 두타점": "Shake Shack 斗山塔店", "디스이즈네버댓 성수": "thisisneverthat 聖水", "말방국밥 성수": "Malbang 國飯 聖水店", "EQL 성수점": "EQL 聖水店", "베리시 성수 플래그십스토어": "VERISH 聖水旗艦店", "굿러너컴퍼니": "Goodrunner 跑步用品店", "하우스 노웨어 서울": "HAUS NOWHERE 首爾", "오드플랫": "Odd Flat 家具店", "사무엘 스몰즈": "Samuel Smalls 家具店", "앤더슨씨 성수": "Anderson C 聖水", "베통 성수": "Beton 麵包店", "이마트 청계천점": "Emart 清溪川店", "이태원 앤틱가구거리": "梨泰院古董家具街", "헬리녹스 크리에이티브 센터": "Helinox 旗艦店 HCC", "산산기어 한남 플래그십": "SAN SAN GEAR 漢南旗艦店", "온스토어 한남": "On Store 漢南", "라이다 서빙고점": "RIDAR 西冰庫旗艦店", "마일스톤커피 한남": "Milestone Coffee 漢南", "이마트 용산점": "Emart 龍山店", "파이브가이즈 용산": "Five Guys 龍山店", "벨누이뜨 일산점": "Bellenuit 一山店", "만배아리랑보쌈 등촌본점": "萬倍阿里郎菜包肉 登村本店", "스노우피크 HQ 라운지": "Snow Peak 總部店（登村）", "홍대입구역": "弘大入口站", "한판등심 홍대점": "一片里脊 弘大店", "롯데아울렛 서울역점": "樂天 Outlet 首爾站店", "남대문시장": "南大門市場", "올리브영 명동": "Olive Young 明洞", "타코벨 인천공항T1컨리너리스퀘어점": "Taco Bell 仁川機場 T1", "헬리녹스 웨어 서울 플래그십": "Helinox Wear 首爾旗艦店"};
+const zh=k=>ZH[k]?`（${esc(ZH[k])}）`:"";
+const PID={"CAYL":"37699577","호텔 더 보타닉 세운 명동":"1010407203","공릉닭한마리":"1501478724","헬리녹스 크리에이티브 센터":"1184840193","베리시 성수 플래그십 스토어 동연무장":"2029713279","앤더슨씨 성수":"1522977923","베통 성수":"365858525","타코벨 인천공항T1컨리너리스퀘어점":"2040177879"};
+const nv=kr=>PID[kr]?"https://map.naver.com/p/entry/place/"+PID[kr]:"https://map.naver.com/p/search/"+encodeURIComponent(kr);
+const tags=a=>a?`<div class="tags">${a.map(x=>{const[c,l]=x.split(":");return`<span class="tag ${c}">${esc(l)}</span>`}).join("")}</div>`:"";
+const acts=kr=>kr?`<div class="acts"><a class="btn nv" href="${nv(kr)}" target="_blank" rel="noopener">Naver 地圖</a><button class="btn" data-copy="${esc(kr)}">複製韓文店名</button></div>`:"";
+const mapsBtns=m=>m?`<div class="acts">${m.map(x=>`<a class="btn nv" href="${nv(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join("")}</div>`:"";
+
+const gm=(o,t,m)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(t)+"&travelmode="+(m||"transit");
+const HOTEL="호텔 더 보타닉 세운 명동";
+function dayHTML(d){
+  const keyN=d.stops.filter(s=>s.k).length;
+  let prev=d.id==="d0"||d.id==="d1"?null:HOTEL;
+  const navs=d.stops.map(s=>{const dest=s.kr||(s.maps&&s.maps[0][1])||null;let h="";
+    if(dest&&prev&&dest!==prev)h=`<div class="nav"><div class="navt">Naver 找路：從「${esc(ZH[prev]||prev)}」到這裡</div><div class="acts"><button class="btn" data-copy="${esc(prev)}">① 複製出發地</button><button class="btn" data-copy="${esc(dest)}">② 複製目的地</button><a class="btn" href="${gm(prev,dest,d.mode)}" target="_blank" rel="noopener">Google 備用</a></div></div>`;
+    if(dest)prev=dest;return h});
+  const route=d.stops.map((s,i)=>(i?"<u></u>":"")+`<i class="${s.k?"on":""}"></i>`).join("");
+  const li=d.stops.map((s,i)=>`<li class="st${s.k?" key":""}"><div class="t">${esc(s.t)}</div><div class="rail"></div><div class="body">
+    <div class="nm">${esc(s.n)}</div>${s.kr&&!s.split?`<div class="krn"><span class="kr">${esc(s.kr)}</span>${zh(s.kr)}</div>`:""}${s.d?`<div class="d">${esc(s.d)}</div>`:""}${tags(s.tg)}
+    ${navs[i]}${s.card?`<div class="acts"><button class="btn" style="background:var(--acc);border-color:var(--acc);color:#fff" data-kr="${esc(s.card.kr)}" data-zh="${esc(s.card.zh)}">給店員看</button></div>`:""}${mapsBtns(s.maps)}${s.split?`<div class="split">${s.split.map(p=>`<div class="sub"><div class="who" style="color:var(${p.wife?"--w":"--f"})">${esc(p.w)}</div><div class="nm">${esc(p.n)}</div><div class="krn"><span class="kr">${esc(p.kr)}</span>${zh(p.kr)}</div><div class="d">${esc(p.d)}</div>${acts(p.kr)}</div>`).join("")}</div>`:acts(s.kr)}
+  </div></li>`).join("");
+  return `<header><div class="date">${d.date}<span>週${d.wk}</span></div><h1>${esc(d.title)}</h1>
+  <div class="meta"><span class="pill hi">${d.lv}</span><span class="pill">${d.stops.length} 站</span>${keyN?`<span class="pill">重點 ${keyN}</span>`:""}</div>
+  <div class="route" aria-hidden="true">${route}</div></header>
+  <div class="note">${d.note}</div><ol>${li}</ol>`;
+}
+function infoHTML(){
+  const done=JSON.parse(store.get("seoulTodo")||"[]");
+  return `<header><div class="date">資訊</div><h1>飯店、航班、待辦</h1></header><div class="info">
+  <h2>飯店</h2><div class="card"><div class="nm">HOTEL THE BOTANIK SEWOON MYEONGDONG</div>
+  <div class="big kr" style="font-size:20px;margin-top:4px">호텔 더 보타닉 세운 명동<br>서울 중구 을지로19길 23-1</div>
+  <div class="d">乙支路3街站附近 · ☎ 02-6926-1500 · check-in 15:00／check-out 12:00 · 房間沒含早餐，早餐另外找</div>
+  <div class="acts"><button class="btn" id="openDriver">給司機看</button><a class="btn nv" href="${nv("호텔 더 보타닉 세운 명동")}" target="_blank" rel="noopener">Naver 地圖</a></div></div>
+  <h2>換韓元</h2><div class="card">
+  <div class="nm">結論：台灣先換 20 萬韓元當備用，5 萬日圓帶去明洞換</div><div class="d" style="margin-top:6px">日圓不要先換回台幣，直接在韓國換韓元，只會被賺一次匯差。5 萬日圓約可換 48 萬韓元（依當天匯率），先換 2–3 萬日圓就夠。</div>
+  <div class="d" style="margin-top:6px">匯率由差到好：台灣銀行 → 韓國機場 → 明洞換錢所。同樣是台幣，千元鈔換到的匯率比百元鈔好。</div>
+  <div class="d" style="margin-top:10px"><b>① 台灣先換 20 萬韓元</b>：備用金，落地買 T-money、搭 AREX 用這筆，仁川機場不用換</div>
+  <div class="d" style="margin-top:6px"><b>② 明洞換錢所</b>：12/23 傍晚去新世界前順路換。要帶護照</div>
+  <div class="d" style="margin-top:6px">・<b>Money Box 明洞店（머니박스 명동지점）</b>：主要去這家，樂天百貨本店往南走約 5 分，在去新世界的路上，開到 21:00，店內寬敞有座位，會說中文，下載優惠券台幣換韓元手續費有折扣<br>・<b>Money Box 明洞 2 號店（머니박스 명동2호점）</b>：備案，樂天本店東邊，也開到 21:00，明洞店人太多就改去這家</div>
+  <div class="d" style="margin-top:10px"><b>現金要換多少</b>：韓國幾乎都能刷卡，現金主要用在 T-money 儲值、市場攤販。兩人五天抓 15–20 萬韓元就夠，大筆消費刷卡。</div>
+  <div class="acts"><a class="btn nv" href="https://map.naver.com/p/search/%EB%A8%B8%EB%8B%88%EB%B0%95%EC%8A%A4%20%EB%AA%85%EB%8F%99%EC%A7%80%EC%A0%90" target="_blank" rel="noopener">Money Box 明洞店</a><a class="btn nv" href="https://map.naver.com/p/search/%EB%A8%B8%EB%8B%88%EB%B0%95%EC%8A%A4%20%EB%AA%85%EB%8F%992%ED%98%B8%EC%A0%90" target="_blank" rel="noopener">備案：2 號店</a><a class="btn" href="https://creatrip.com/exchange" target="_blank" rel="noopener">查今日明洞匯率</a></div></div>
+  <h2>航班</h2><div class="card"><div class="nm">去程 BR170</div><div class="d">12/23（三）07:05 桃園 T2 → 10:30 仁川 T1</div><div class="d" style="margin-top:6px">落地搭 Klook 接機到飯店（訂單 NSK245991，Staria／Carnival 等級）。領完行李先聯絡司機，集合點是 3 號門外 A6 或 12 號出口外 H4，跟司機確認</div>
+  <div class="nm" style="margin-top:10px">回程 BR159</div><div class="d">12/27（日）19:45 仁川 T1 → 21:40 桃園 T2</div><div class="d" style="margin-top:8px"><b>來回登機證實體存根聯要留好</b>，公司補助申請要用</div></div>
+    <h2>Naver 導航怎麼用</h2><div class="card d"><b>方法一：從目前位置出發（最快）</b><br>按該站綠色「Naver 地圖」→ 點店家 → 按「도착（目的地）」，Naver 會自動從你現在的位置規劃路線。<br><br><b>方法二：從上一站出發（行前預先查）</b><br>每站下方的虛線框：<br>① 按「複製出發地」→ 打開 Naver Map → 點「길찾기（找路）」→ 在「출발지（出發地）」貼上<br>② 回到這頁按「複製目的地」→ 在「도착지（目的地）」貼上<br>③ 選「대중교통（大眾運輸）」或「도보（步行）」<br><br>「Google 備用」是 Naver 打不開時的備案。</div>
+  <h2>小提醒</h2><div class="card d">白天 -3~3°C、晚上到 -8°C，洋蔥式穿法＋暖暖包。導航用 Naver Map，叫車用 Kakao T。現金備 5–10 萬韓元（市場攤位）。觀光諮詢熱線 1330（有中文）。</div></div>`;
+}
+
+const PREP=[
+["證件與錢",[
+["護照（效期 6 個月以上）",""],
+["準備放登機證存根的夾鏈袋","來回登機證實體存根聯要留好，公司補助申請要用"],
+["在台灣銀行先換 20 萬韓元","備用金，兩人合計。落地買 T-money、儲值、搭 AREX 都用這筆，機場就不用換錢"],
+["帶 5 萬日圓（萬元鈔）","到明洞換錢所直接用日圓換韓元，不要先換回台幣。先換 2–3 萬日圓，不夠再換"],
+["信用卡 2 張以上（不同發卡組織）","韓國幾乎都能刷卡；面交帳篷也要刷卡"],
+["打電話給富邦，提高刷卡額度","帳篷、家具、露營用品金額可能比較高，出發前一週申請臨時調高額度，順便告知要出國刷卡"],
+["了解 T-money","韓國版悠遊卡：地鐵、公車、便利商店都能用，轉乘自動打折。機場便利商店買，一人一張，儲值只收現金"]]],
+["通訊與 App",[
+["買 eSIM（12/23–27，5 天）","Ubigi 或 Nomad：官網／App 直接買，出發前在台灣裝好，落地打開漫遊就能用，不用找櫃檯。選 5 天吃到飽、走 SKT 或 LG U+ 網路的方案"],
+["eSIM 在台灣先裝進手機","買完照 App 指示安裝，落地再開漫遊"],
+["Naver Map＋註冊 Naver 帳號","有帳號才能把地點存進清單、分享給太太；網頁上的「Naver 地圖」按鈕會開它"],
+["KakaoTalk（用台灣門號註冊）","韓國人最常用的通訊軟體，Kakao T 也要用它的帳號登入；跟 Denver、帳篷老闆聯絡可能會用到"],
+["Kakao T（叫計程車）","用 Kakao 帳號登入，先試綁台灣信用卡；綁不上也沒關係，計程車上可以直接刷卡"],
+["Papago 翻譯","下載就好，拍照就能翻譯菜單"],
+["CatchTable Global（可略）","萬倍菜包肉只能用它遠端排隊；一片里脊已經不去了"],
+["Fujifilm XApp","先跟 X-E5 配對好，照片可以直接傳到手機"],
+["e-Arrival Card（網站）","12/20 後上網填，不用 App"]]],
+["保暖衣物",[
+["羽絨外套",""],["發熱衣褲（上下）",""],["毛帽、手套、圍巾",""],["厚襪",""],
+["防滑好走的鞋","路面可能結霜，一天走很多路"],
+["暖暖包（一天 2–3 片）","台灣買比較便宜"],["護唇膏、乳液","首爾冬天非常乾"]]],
+["電器",[
+["⚠️ 帶轉接頭（韓國圓頭兩腳 C／F 型），建議帶 2 個","台灣的扁腳插頭在韓國插不進去，一定要帶！手機、相機、行動電源要同時充，兩個比較夠用；搭配雙孔 USB-C 充電頭更省插座。"],
+["韓國電壓說明","韓國是 220V，手機、相機充電器多半支援 100–240V，看變壓器標示"],
+["雙孔 USB-C 充電頭＋USB-C 線","飯店插座不多，一顆雙孔充電頭可以同時充手機和相機。線材盡量統一成 USB-C，少帶幾條"],
+["行動電源（只能隨身帶）","不能託運，機上也不能使用或充電"]]],
+["行李",[
+["確認機票行李額度（12/16 已確認）","OHDE 帳篷全套約 20kg，12/24 拿到就會跟到 12/27 回程；再加上 Bellenuit、HCC 的戰利品，不夠就先加購行李"],
+["預留空間或加購行李","帳篷、Bellenuit、HCC 戰利品；回程預留 10kg 以上"],
+["摺疊購物袋",""],["小包裝洗衣精或旅行收納袋",""],
+["露營瓦斯罐不能上飛機","刀具、營斧只能託運"]]],
+["相機（X-E5）",[
+["備用電池 2 顆以上","零下低溫電量掉很快，備用電池放貼身口袋保溫；鋰電池只能隨身帶、不能託運"],
+["記憶卡 3 張（在台灣先買好）","國外買記憶卡比台灣貴很多。輪流用，一張出問題還有備用"],
+["SD 讀卡機（USB-C）","每天晚上把照片備份到手機，記憶卡掉了或壞了也不怕。常被忘記，直接放相機包"],
+["電池輪流充","三顆電池輪流：每晚回飯店把用完的充起來，隔天身上永遠有兩顆滿電。只靠相機機身充電一次只能充一顆，可以考慮帶外接電池充電器"],
+["相機內膽包或防水夾鏈袋","從冷的室外進暖氣室內前，先把相機收進包裡，等回溫再拿出來，避免鏡頭起霧結露"],
+["拭鏡布＋吹球","下雪或起霧時用；清潔用品裝同一個小包，比較不會漏帶"],
+["相機跟兩顆鏡頭之間要有隔板","kit 鏡和變焦鏡分開放，長時間移動才不會互相磨到"],
+["拍店內要先問","聖水、漢南很多選物店禁止拍照，拍人也要先徵得同意"]]]];
+function prepHTML(){
+  let done=[];try{done=JSON.parse(store.get("seoulPrep")||"[]")}catch(e){}
+  const total=PREP.reduce((a,g)=>a+g[1].length,0);
+  return `<header><div class="date">行前</div><h1>準備清單</h1><div class="meta"><span class="pill hi" id="prepCount">已完成 ${done.length}／${total}</span></div></header><div class="info" id="prep">${PREP.map((g,gi)=>`<h2>${esc(g[0])}</h2><div class="card">${g[1].map((it,ii)=>{const k=gi+"-"+ii,on=done.includes(k);return`<label class="chk${on?" done":""}"><input type="checkbox" data-k="${k}"${on?" checked":""}><span>${esc(it[0])}${it[1]?`<br><small style="color:var(--mute);text-decoration:none;display:inline-block">${esc(it[1])}</small>`:""}</span></label>`}).join("")}</div>`).join("")}
+  <div class="d" style="font-size:13px;color:var(--mute)">打勾只存在這支手機的瀏覽器裡，你跟太太要各自勾</div></div>`;
+}
+const VIEWS=[{id:"prep",tab:"行前",sub:"準備"},...DAYS.map(d=>({id:d.id,tab:d.tab,sub:d.id==="d0"?"凌晨":"週"+d.wk})),{id:"info",tab:"資訊",sub:"飯店"}];
+$("#tabs").innerHTML=VIEWS.map(v=>`<button class="tab" role="tab" id="tab-${v.id}" data-v="${v.id}"><b>${v.tab}</b><small>${v.sub}</small></button>`).join("");
+function show(id,push){
+  if(!VIEWS.some(v=>v.id===id))id="d1";
+  const d=DAYS.find(x=>x.id===id);
+  $("#main").innerHTML=d?dayHTML(d):id==="prep"?prepHTML():infoHTML();
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===id));
+  $("#tab-"+id).scrollIntoView({inline:"center",block:"nearest"});
+  store.set("seoulView",id);
+  if(push&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+  window.scrollTo(0,0);
+}
+function initial(){
+  const h=location.hash.slice(1);if(VIEWS.some(v=>v.id===h))return h;
+  const n=new Date();if(n.getFullYear()===2026&&n.getMonth()===11&&n.getDate()>=23&&n.getDate()<=27)return "d"+(n.getDate()-22);
+  return store.get("seoulView")||"prep";
+}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
+document.addEventListener("click",e=>{
+  const tb=e.target.closest(".tab");if(tb){show(tb.dataset.v,true);return}
+  const c=e.target.closest("[data-copy]");if(c){const v=c.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("已複製："+v)).catch(()=>toast("無法複製，請長按文字"));return}
+  const sc=e.target.closest("[data-kr]");if(sc){$("#staffKr").innerHTML=sc.dataset.kr;$("#staffZh").textContent=sc.dataset.zh;$("#staff").classList.add("on");return}
+  if(e.target.closest("#closeStaff"))$("#staff").classList.remove("on");
+  if(e.target.closest("#openDriver"))$("#driver").classList.add("on");
+  if(e.target.closest("#closeDriver"))$("#driver").classList.remove("on");
+});
+document.addEventListener("change",e=>{
+  const pb=e.target.closest("#prep input");if(pb){const done=[...document.querySelectorAll("#prep input")].filter(x=>x.checked).map(x=>x.dataset.k);store.set("seoulPrep",JSON.stringify(done));pb.closest("label").classList.toggle("done",pb.checked);$("#prepCount").textContent="已完成 "+done.length+"／"+document.querySelectorAll("#prep input").length;return}
+  const cb=e.target.closest("#todo input");if(!cb)return;
+  const done=[...document.querySelectorAll("#todo input")].filter(x=>x.checked).map(x=>+x.dataset.i);
+  store.set("seoulTodo",JSON.stringify(done));cb.parentElement.classList.toggle("done",cb.checked);
+});
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(initial());
+}
+</script>
+</body>
+</html>
