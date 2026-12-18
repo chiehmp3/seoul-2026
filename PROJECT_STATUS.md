@@ -1,23 +1,29 @@
 # 首爾行程 2026（12/23–27）— 專案進度
 
-最後更新：2026-12-18（v8.0）
+最後更新：2026-12-18（v8.0，已上線 GitHub Pages）
 
 ## 這是什麼
 Chieh 跟太太 12/23–27 去首爾的手機版行程網頁（單一 `index.html`，不需要建置）。
 用手機開，有日期分頁、Naver 地圖按鈕、Naver 找路複製鈕、「給司機看／給店員看」字條、行前準備勾選清單、資訊頁。
 
-## 原本的位置
-- claude.ai artifact：https://claude.ai/artifact/MQhJPGU7PFCzVJuQUE5Afq（太太也有權限開）
-- 本機舊備份：`D:\Chieh\AI Asistant\首爾行程2026\首爾行程_手機版.html`（停在 v7.3，已過時）
-- 這份 `index.html` = artifact 2026-12-18 最新版內容，只把頁尾版本字樣改成 v8.0
+## 網址與部署（以這份為準）
+- 網址：https://chiehmp3.github.io/seoul-2026/
+- Repo：`chiehmp3/seoul-2026`（public），本機 `D:\Chieh\AI Asistant\首爾行程2026\seoul-2026`
+- 改行程：改 `index.html` → commit → push，約 1 分鐘生效（手機要重新整理）
+- 頁面有 `noindex`，搜尋引擎不會收錄；但 repo 是 public，知道帳號的人仍可在 GitHub 看到原始碼。
+  真正「只有連結才能看」要 GitHub Pro + repo 改 private（使用者尚未決定）
+- 使用者已決定內容照原樣公開（包含 Klook 訂單編號）
 
-## 下一步：發布到 GitHub Pages（公開）
-使用者已決定：內容照原樣公開（包含 Klook 訂單編號）。
-1. 在 GitHub 帳號 `chiehmp3` 建一個 public repo（建議名稱 `seoul-2026`）
-2. 把這個資料夾的檔案推上去（`index.html`、`.nojekyll`、這份文件）
-3. Settings → Pages → Source 選 `main` branch、`/ (root)`
-4. 網址會是 `https://chiehmp3.github.io/seoul-2026/`，傳給太太
-5. 之後改行程：改 `index.html` → commit → push，約 1 分鐘生效
+## 舊位置（已不同步，不要再改）
+- claude.ai artifact：https://claude.ai/artifact/MQhJPGU7PFCzVJuQUE5Afq（停在 2026-12-18 上線前的內容）
+- 本機舊備份：`D:\Chieh\AI Asistant\首爾行程2026\首爾行程_手機版.html`（v7.3）
+
+## Naver 按鈕（2026-12-18 已全部檢查）
+- 有 `PID` 的按鈕直接開店家頁；沒有的用搜尋，店名精確時 Naver 也會直接跳店家（使用者已逐一點過，沒問題）
+- 12/18 補上的 PID：新世界本店、乙支餃子、清溪川、Doota Mall、Shake Shack 斗山塔/龍山/聖水、山清炭火花園、Isaac Toast、
+  Taco Bell 麻谷渡口/建大、梨泰院古董家具街、Five Guys 龍山、ATiiSSU、樂天 Outlet 首爾站、Olive Young、樂天超市首爾站
+- 纛島站是車站（網址格式 `subway-station/210`），維持搜尋即可
+- 以後新增地點：點開若停在搜尋清單，就從 Naver 店家網址 `place/` 後面的數字補進 `PID`
 
 ## 頁面結構（改內容時看這裡）
 - `DAYS` 陣列：每天一個物件（d0 出發、d1 12/23 … d5 12/27），`stops` 每站欄位：
